@@ -16,7 +16,7 @@ SOURCES=(
 )
 
 clang++ -std=c++17 -O3 \
-  -arch arm64 -arch x86_64 \
+  -arch arm64 -arch x86_64 -mmacosx-version-min=10.13 \
   -bundle -undefined dynamic_lookup \
   -I"$SDK/source/lib" \
   -framework OpenGL -framework Carbon -framework AppKit \
@@ -47,7 +47,7 @@ cat > "$BUNDLE/Contents/Info.plist" <<PLIST
 	<key>CFBundleSignature</key>
 	<string>????</string>
 	<key>LSMinimumSystemVersion</key>
-	<string>10.15</string>
+	<string>10.13</string>
 </dict>
 </plist>
 PLIST

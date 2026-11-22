@@ -2,8 +2,8 @@ HS COMPLETE — effect da build san, cai ngay
 ============================================
 
 Yeu cau
-  - macOS 11+ (bundle universal: Apple Silicon + Intel)
-  - Resolume Arena / Avenue 7.28 tro len
+  - Resolume Arena / Avenue 7.21 tro len (FFGL 2.1)
+  - macOS 10.13+ (Intel) / 11+ (Apple Silicon) — bundle universal
 
 Cai dat (1 click)
   1. Thoat Resolume.

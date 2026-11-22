@@ -22,5 +22,5 @@ cd hs-wipe-pro
 ./build.sh        # -> out/HS Wipe Pro.bundle
 ```
 
-Yêu cầu: macOS, Xcode Command Line Tools (`clang`, `codesign`), `git`.
+Yêu cầu: Resolume 7.21+, macOS 10.13+ (Intel) / 11+ (Apple Silicon), Xcode Command Line Tools (`clang`, `codesign`), `git`.
 Không cần Xcode full, không cần CMake.

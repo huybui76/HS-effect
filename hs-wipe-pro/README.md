@@ -6,6 +6,7 @@ FFGL 2.1 effect cho Resolume: wipe theo hướng (UP/DOWN/RIGHT/LEFT) và theo 2
 - 57 tham số, cùng tên / cùng thứ tự / cùng giá trị mặc định với bản tham chiếu.
 - Một pass fragment duy nhất, không FBO trung gian, không compute.
 - Universal binary arm64 + x86_64, ad-hoc codesign.
+- Chay tu Resolume 7.21 tro len (FFGL 2.1), macOS 10.13+ (Intel) / 11+ (Apple Silicon).
 
 ## Build
 
