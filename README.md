@@ -7,7 +7,6 @@ Mỗi effect nằm trong một thư mục riêng, có `setup.sh` + `build.sh` v�
 | Effect | Mô tả |
 |---|---|
 | [`hs-wipe-pro`](hs-wipe-pro/) | Wipe theo hướng / theo hình, 13 kiểu spread, trail, glow, 57 tham số |
-| [`hs-saber`](hs-saber/) | Lưỡi sáng toả từ tâm: core, glow, halo, flicker, evolution, 27 tham số |
 
 ## Bản cài sẵn
 
