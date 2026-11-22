@@ -1,5 +1,10 @@
 ffgl-sdk/
 out/
-*.bundle/
-.DS_Store
 *.ppm
+.DS_Store
+
+# build outputs, tru bundle da phat hanh trong HS COMPLETE
+*.bundle/
+!HS COMPLETE/
+!HS COMPLETE/*.bundle/
+!HS COMPLETE/*.bundle/**

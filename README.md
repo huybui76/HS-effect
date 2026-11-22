@@ -8,6 +8,12 @@ Mỗi effect nằm trong một thư mục riêng, có `setup.sh` + `build.sh` v�
 |---|---|
 | [`hs-wipe-pro`](hs-wipe-pro/) | Wipe theo hướng / theo hình, 13 kiểu spread, trail, glow, 57 tham số |
 
+## Bản cài sẵn
+
+Thư mục [`HS COMPLETE`](HS%20COMPLETE/) chứa các `.bundle` đã build xong — copy sang máy khác
+là cài được, không cần build lại. Trong đó có `Cai dat (Mac).command` để cài 1 click vào
+`~/Documents/Resolume Arena/Extra Effects/`.
+
 ## Build một effect
 
 ```bash
