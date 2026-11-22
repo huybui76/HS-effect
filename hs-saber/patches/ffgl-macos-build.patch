@@ -1,0 +1,97 @@
+diff --git a/source/lib/ffgl/FFGL.cpp b/source/lib/ffgl/FFGL.cpp
+index e9f4c99..94f400f 100644
+--- a/source/lib/ffgl/FFGL.cpp
++++ b/source/lib/ffgl/FFGL.cpp
+@@ -627,7 +627,7 @@ FFUInt32 getDefaultParameterVisibility( unsigned int index )
+ #if defined( FFGL_WINDOWS )
+ extern "C" __declspec( dllexport ) FFMixed __stdcall plugMain( FFUInt32 functionCode, FFMixed inputValue, FFInstanceID instanceID )
+ #elif defined( FFGL_MACOS ) || defined( FFGL_LINUX )
+-FFMixed plugMain( FFUInt32 functionCode, FFMixed inputValue, FFInstanceID instanceID )
++extern "C" FFMixed plugMain( FFUInt32 functionCode, FFMixed inputValue, FFInstanceID instanceID )
+ #endif
+ {
+ 	FFMixed retval;
+diff --git a/source/lib/ffglquickstart/FFGLPlugin.cpp b/source/lib/ffglquickstart/FFGLPlugin.cpp
+index 68c5cb4..510cebe 100644
+--- a/source/lib/ffglquickstart/FFGLPlugin.cpp
++++ b/source/lib/ffglquickstart/FFGLPlugin.cpp
+@@ -8,6 +8,21 @@ using namespace ffglex;
+ 
+ namespace ffglqs
+ {
++namespace
++{
++std::string UniformName( const std::string& name )
++{
++	std::string out;
++	out.reserve( name.size() );
++	for( char c : name )
++	{
++		if( ( c >= 'a' && c <= 'z' ) || ( c >= 'A' && c <= 'Z' ) || ( c >= '0' && c <= '9' ) || c == '_' )
++			out.push_back( c );
++	}
++	return out;
++}
++}// namespace
++
+ Plugin::Plugin( bool supportTopLeftTextureOrientation ) :
+ 	CFFGLPlugin( supportTopLeftTextureOrientation )
+ {
+@@ -77,21 +92,21 @@ std::string Plugin::CreateFragmentShader( std::string base )
+ 	{
+ 		if( IsRGBColor( i ) )
+ 		{
+-			fragmentShaderCode += "uniform vec3 " + params[ i ]->GetName() + ";\n";
++			fragmentShaderCode += "uniform vec3 " + UniformName( params[ i ]->GetName() ) + ";\n";
+ 			i += 2;
+ 		}
+ 		else if( IsHueColor( i ) )
+ 		{
+-			fragmentShaderCode += "uniform vec4 " + params[ i ]->GetName() + ";\n";
++			fragmentShaderCode += "uniform vec4 " + UniformName( params[ i ]->GetName() ) + ";\n";
+ 			i += 3;
+ 		}
+ 		else if( params[ i ]->GetType() == FF_TYPE_BOOLEAN || params[ i ]->GetType() == FF_TYPE_EVENT )
+ 		{
+-			fragmentShaderCode += "uniform bool " + params[ i ]->GetName() + ";\n";
++			fragmentShaderCode += "uniform bool " + UniformName( params[ i ]->GetName() ) + ";\n";
+ 		}
+ 		else if( params[ i ]->GetType() != FF_TYPE_BUFFER )
+ 		{
+-			fragmentShaderCode += "uniform float " + params[ i ]->GetName() + ";\n";
++			fragmentShaderCode += "uniform float " + UniformName( params[ i ]->GetName() ) + ";\n";
+ 		}
+ 		i += 1;
+ 	}
+@@ -132,7 +147,7 @@ void Plugin::SendParams( FFGLShader& shader )
+ 	{
+ 		if( IsRGBColor( i ) )
+ 		{
+-			std::string name = params[ i ]->GetName();
++			std::string name = UniformName( params[ i ]->GetName() );
+ 			float r          = params[ i ]->GetValue();
+ 			float g          = params[ i + 1 ]->GetValue();
+ 			float b          = params[ i + 2 ]->GetValue();
+@@ -142,7 +157,7 @@ void Plugin::SendParams( FFGLShader& shader )
+ 		else if( IsHueColor( i ) )
+ 		{
+ 			float rgb[ 3 ];
+-			std::string name = params[ i ]->GetName();
++			std::string name = UniformName( params[ i ]->GetName() );
+ 			float hue        = params[ i ]->GetValue();
+ 			float saturation = params[ i + 1 ]->GetValue();
+ 			float brightness = params[ i + 2 ]->GetValue();
+@@ -155,11 +170,11 @@ void Plugin::SendParams( FFGLShader& shader )
+ 		}
+ 		if( params[ i ]->GetType() == FF_TYPE_BOOLEAN || params[ i ]->GetType() == FF_TYPE_EVENT )
+ 		{
+-			shader.Set( params[ i ]->GetName().c_str(), (bool)params[ i ]->GetValue() );
++			shader.Set( UniformName( params[ i ]->GetName() ).c_str(), (bool)params[ i ]->GetValue() );
+ 		}
+ 		else if( params[ i ]->GetType() != FF_TYPE_BUFFER )
+ 		{
+-			shader.Set( params[ i ]->GetName().c_str(), params[ i ]->GetValue() );
++			shader.Set( UniformName( params[ i ]->GetName() ).c_str(), params[ i ]->GetValue() );
+ 		}
+ 		i += 1;
+ 	}

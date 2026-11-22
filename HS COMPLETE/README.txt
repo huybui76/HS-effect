@@ -23,3 +23,4 @@ Go cai dat
 
 Noi dung
   HS Wipe Pro.bundle    Wipe theo huong / theo hinh, 13 kieu spread, trail, glow
+  HS Saber.bundle       Luoi sang toa tu tam: core, glow, halo, flicker
