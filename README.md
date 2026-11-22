@@ -1,0 +1,20 @@
+# HS Effect
+
+Các effect FFGL cho Resolume do Bùi Quang Huy làm.
+
+Mỗi effect nằm trong một thư mục riêng, có `setup.sh` + `build.sh` và test harness độc lập.
+
+| Effect | Mô tả |
+|---|---|
+| [`hs-wipe-pro`](hs-wipe-pro/) | Wipe theo hướng / theo hình, 13 kiểu spread, trail, glow, 57 tham số |
+
+## Build một effect
+
+```bash
+cd hs-wipe-pro
+./setup.sh        # lần đầu: lấy FFGL SDK + patch
+./build.sh        # -> out/HS Wipe Pro.bundle
+```
+
+Yêu cầu: macOS, Xcode Command Line Tools (`clang`, `codesign`), `git`.
+Không cần Xcode full, không cần CMake.
