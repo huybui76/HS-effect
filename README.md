@@ -10,6 +10,7 @@ Mỗi effect nằm trong một thư mục riêng, có `setup.sh` + `build.sh` v�
 | [`hs-make-color`](hs-make-color/) | Colour generator: 7 style, 63 palette, 7 Color (12 mode × 5 layout), motion/BPM, shape, color out, 61 tham số |
 | [`hs-color-fx`](hs-color-fx/) | Colour effect cho input: Source Color (Own/Follow A–D), Apply, Color, Tone, Palette Map, 126 tham số |
 | [`hs-bigword`](hs-bigword/) | Giant beat words: 12 font MSDF, 9 layout, 9 look, 8 animation, subject key/echo, 31 tham số |
+| [`hs-lyric`](hs-lyric/) | Lyric cut poster music-video: 9 performer look + accent/den chop nhip, bong san, chu lyric khong lo theo phach, 8 font MSDF, 39 tham so |
 | [`hs-image-slide`](hs-image-slide/) | Slideshow ảnh: 9 transition, 4 layout, autoplay giây/BPM (mặc định tắt), watch folder, page curl, trong suốt khi chưa có file, 37 tham số |
 | [`hs-pdf-reader`](hs-pdf-reader/) | Đọc PDF/ảnh như slideshow: 9 transition, 4 layout, autoplay giây/BPM, watch folder, page curl, trong suốt khi chưa có file, 37 tham số |
 

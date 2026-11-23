@@ -33,6 +33,10 @@ Noi dung
                         watch folder, page curl, shadow, corners, slide number
   HS W BigWord.bundle   Chu khong lo doi theo nhip: 12 font MSDF, 9 layout, 9 look,
                         8 animation, background + subject key/echo (31 tham so)
+  HS W Lyric.bundle     Cat lyric kieu poster music-video: performer poster hoa
+                        (9 look, mau accent), nen do/den chop theo nhip, bong do dai
+                        tren san, chu lyric khong lo theo phach, 8 font MSDF
+                        (39 tham so, khong license/watermark)
   HS PDF Reader.bundle  Doc PDF/anh nhu slideshow: 9 transition, 4 layout, autoplay giay/BPM,
                         watch folder, page curl, shadow, corners, slide number,
                         trong suot hoan toan khi chua chon file
