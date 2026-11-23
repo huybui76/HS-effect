@@ -1,0 +1,44 @@
+[
+ {
+  "name": "iter002_fill_A_vs_B",
+  "a": "iter_002/A_fill_solid.png",
+  "b": "iter_002/B_fill.png",
+  "mask": "white"
+ },
+ {
+  "name": "iter002_outline_A_vs_B",
+  "a": "iter_002/A_center_outline.png",
+  "b": "iter_002/B_outline.png",
+  "mask": "white"
+ },
+ {
+  "name": "iter002_shadow_A_vs_B",
+  "a": "iter_002/A_center_shadow.png",
+  "b": "iter_002/B_shadow.png",
+  "mask": "white"
+ },
+ {
+  "name": "iter002_stretch_A_vs_B",
+  "a": "iter_002/A_center_stretch.png",
+  "b": "iter_002/B_stretch.png",
+  "mask": "white"
+ },
+ {
+  "name": "iter002_stack_A_vs_B",
+  "a": "iter_002/A_center_stack.png",
+  "b": "iter_002/B_stack.png",
+  "mask": "white"
+ },
+ {
+  "name": "iter002_glitch_A_vs_B",
+  "a": "iter_002/A_center_glitch.png",
+  "b": "iter_002/B_glitch.png",
+  "mask": "white"
+ },
+ {
+  "name": "iter002_lower_A_vs_B",
+  "a": "iter_002/A_lower_solid.png",
+  "b": "iter_002/B_lower.png",
+  "mask": "white"
+ }
+]

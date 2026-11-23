@@ -8,3 +8,5 @@ out/
 !HS COMPLETE/
 !HS COMPLETE/*.bundle/
 !HS COMPLETE/*.bundle/**
+__pycache__/
+*.pyc

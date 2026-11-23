@@ -1,0 +1,32 @@
+{
+ "calib_A_repeat_paused": {
+  "shape": [
+   113,
+   200,
+   3
+  ],
+  "mask": "none",
+  "mean": 0.0,
+  "max": 0,
+  "frac_gt8": 0.0,
+  "masked_frac": 0.0,
+  "masked_mean": 0.0,
+  "masked_frac_gt8": 0.0,
+  "masked_max": 0
+ },
+ "center_TEST_s1_A_vs_B_old": {
+  "shape": [
+   113,
+   200,
+   3
+  ],
+  "mask": "white",
+  "mean": 51.01318584070796,
+  "max": 255,
+  "frac_gt8": 0.57,
+  "masked_frac": 0.015486725663716814,
+  "masked_mean": 49.205632958801495,
+  "masked_frac_gt8": 0.5632359550561797,
+  "masked_max": 255
+ }
+}

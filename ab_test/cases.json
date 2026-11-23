@@ -1,0 +1,15 @@
+[
+  {
+    "name": "calib_A_repeat_paused",
+    "a": "iter_001/calib/A3_paused.png",
+    "b": "iter_001/calib/A4_paused.png",
+    "mask": "none",
+    "out": "cases/calib_A_repeat_paused"
+  },
+  {
+    "name": "center_TEST_s1_A_vs_B_old",
+    "a": "iter_001/calib/A_center_s1.png",
+    "b": "iter_001/calib/B.png",
+    "mask": "white"
+  }
+]

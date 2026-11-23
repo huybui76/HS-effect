@@ -7,6 +7,11 @@ Mỗi effect nằm trong một thư mục riêng, có `setup.sh` + `build.sh` v�
 | Effect | Mô tả |
 |---|---|
 | [`hs-wipe-pro`](hs-wipe-pro/) | Wipe theo hướng / theo hình, 13 kiểu spread, trail, glow, 57 tham số |
+| [`hs-make-color`](hs-make-color/) | Colour generator: 7 style, 63 palette, 7 Color (12 mode × 5 layout), motion/BPM, shape, color out, 61 tham số |
+| [`hs-color-fx`](hs-color-fx/) | Colour effect cho input: Source Color (Own/Follow A–D), Apply, Color, Tone, Palette Map, 126 tham số |
+| [`hs-bigword`](hs-bigword/) | Giant beat words: 12 font MSDF, 9 layout, 9 look, 8 animation, subject key/echo, 31 tham số |
+| [`hs-image-slide`](hs-image-slide/) | Slideshow ảnh: 9 transition, 4 layout, autoplay giây/BPM (mặc định tắt), watch folder, page curl, trong suốt khi chưa có file, 37 tham số |
+| [`hs-pdf-reader`](hs-pdf-reader/) | Đọc PDF/ảnh như slideshow: 9 transition, 4 layout, autoplay giây/BPM, watch folder, page curl, trong suốt khi chưa có file, 37 tham số |
 
 ## Bản cài sẵn
 
@@ -22,5 +27,5 @@ cd hs-wipe-pro
 ./build.sh        # -> out/HS Wipe Pro.bundle
 ```
 
-Yêu cầu: Resolume 7.21+, macOS 10.13+ (Intel) / 11+ (Apple Silicon), Xcode Command Line Tools (`clang`, `codesign`), `git`.
+Yêu cầu: Resolume 7.21+ (HS PDF Reader cần 7.28+ cho FFGL 2.3), macOS 11+ (universal), Xcode Command Line Tools (`clang`, `codesign`), `git`.
 Không cần Xcode full, không cần CMake.
