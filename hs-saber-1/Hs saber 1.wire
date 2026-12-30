@@ -1,0 +1,1455 @@
+{
+  "formatVersion": {
+    "major": 1,
+    "minor": 1,
+    "patch": 0
+  },
+  "patch": {
+    "connections": [
+      {
+        "from": [
+          1,
+          "output"
+        ],
+        "to": [
+          2,
+          "input"
+        ]
+      },
+      {
+        "from": [
+          2,
+          "output"
+        ],
+        "to": [
+          3,
+          "input"
+        ]
+      },
+      {
+        "from": [
+          3,
+          "output"
+        ],
+        "to": [
+          4,
+          "shape"
+        ]
+      },
+      {
+        "from": [
+          0,
+          "output"
+        ],
+        "to": [
+          6,
+          "inputImage"
+        ]
+      },
+      {
+        "from": [
+          4,
+          "output0"
+        ],
+        "to": [
+          6,
+          "sliceLines"
+        ]
+      },
+      {
+        "from": [
+          6,
+          "output"
+        ],
+        "to": [
+          7,
+          "input"
+        ]
+      },
+      {
+        "from": [
+          10,
+          "output"
+        ],
+        "to": [
+          6,
+          "hueColor"
+        ]
+      },
+      {
+        "from": [
+          11,
+          "output"
+        ],
+        "to": [
+          6,
+          "mixMode"
+        ]
+      },
+      {
+        "from": [
+          13,
+          "output"
+        ],
+        "to": [
+          6,
+          "coreSize"
+        ]
+      },
+      {
+        "from": [
+          16,
+          "output"
+        ],
+        "to": [
+          6,
+          "glowGain"
+        ]
+      },
+      {
+        "from": [
+          17,
+          "output"
+        ],
+        "to": [
+          6,
+          "spread"
+        ]
+      },
+      {
+        "from": [
+          30,
+          "output"
+        ],
+        "to": [
+          6,
+          "glowEnabled"
+        ]
+      },
+      {
+        "from": [
+          31,
+          "output"
+        ],
+        "to": [
+          6,
+          "overrideTint"
+        ]
+      },
+      {
+        "from": [
+          32,
+          "output"
+        ],
+        "to": [
+          6,
+          "glowCurve"
+        ]
+      },
+      {
+        "from": [
+          53,
+          "seconds"
+        ],
+        "to": [
+          6,
+          "time"
+        ]
+      }
+    ],
+    "inputOrder": {
+      "roots": [
+        {
+          "node": 0
+        },
+        {
+          "node": 1
+        },
+        {
+          "node": 30
+        },
+        {
+          "node": 31
+        },
+        {
+          "node": 10
+        },
+        {
+          "node": 16
+        },
+        {
+          "node": 17
+        },
+        {
+          "node": 32
+        },
+        {
+          "node": 13
+        },
+        {
+          "node": 11
+        }
+      ],
+      "groups": {}
+    },
+    "meta": {
+      "author": "HS",
+      "category": "effect",
+      "deploymentTarget": {
+        "branch": "Master",
+        "name": "Wire",
+        "version": {
+          "major": 7,
+          "minor": 28,
+          "patch": 1
+        }
+      },
+      "description": "Default blue saber for mapped slices.",
+      "displayName": "Hs saber 1",
+      "identifier": "12fd1530-2897-48b1-b41a-8be726873ba5",
+      "licenseName": "",
+      "mail": "",
+      "originalTarget": {
+        "branch": "Master",
+        "name": "Wire",
+        "version": {
+          "major": 7,
+          "minor": 28,
+          "patch": 1
+        }
+      },
+      "quality": 32856,
+      "resolution": {
+        "height": 1080,
+        "width": 1920
+      },
+      "saveTarget": {
+        "branch": "Master",
+        "name": "Wire",
+        "version": {
+          "major": 7,
+          "minor": 28,
+          "patch": 1
+        }
+      },
+      "thumbnail": "",
+      "url": "",
+      "vendor": "HS"
+    },
+    "nextNodeId": 54,
+    "nodes": {
+      "0": {
+        "attributes": {
+          "flow": {
+            "type": "flow",
+            "value": "signal"
+          },
+          "instances": {
+            "type": "integer",
+            "value": 1
+          }
+        },
+        "bounds": {
+          "height": 82,
+          "width": 130,
+          "x": 35,
+          "y": 65
+        },
+        "class": {
+          "id": "77697265-B2A2-4C1C-8C4C-2915D78CC8E9",
+          "version": 1
+        },
+        "clock": "video",
+        "color": "ffff6a00",
+        "constants": {
+          "input": {
+            "type": "texture2d",
+            "value": null
+          }
+        },
+        "hidden": [
+          "input",
+          "instances",
+          "flow"
+        ],
+        "name": "Input Texture",
+        "thumbnail_visible": true
+      },
+      "1": {
+        "attributes": {
+          "flow": {
+            "type": "flow",
+            "value": "signal"
+          },
+          "instances": {
+            "type": "integer",
+            "value": 16
+          }
+        },
+        "bounds": {
+          "height": 82,
+          "width": 130,
+          "x": 35,
+          "y": 196
+        },
+        "class": {
+          "id": "77697265-e61f-42c0-812a-0dca04e74562",
+          "version": 2
+        },
+        "clock": "video",
+        "color": "ffff6a00",
+        "constants": {
+          "input": {
+            "type": "slice",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        },
+        "hidden": [
+          "input",
+          "instances",
+          "flow"
+        ],
+        "name": "Slices In",
+        "thumbnail_visible": true
+      },
+      "2": {
+        "attributes": {
+          "instances": {
+            "type": "integer",
+            "value": 16
+          },
+          "mode": {
+            "type": "integer",
+            "value": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "bounds": {
+          "height": 30,
+          "width": 195,
+          "x": 250,
+          "y": 196
+        },
+        "class": {
+          "id": "77697265-1212-49BF-9F6F-EC725C2F7C10",
+          "version": 1
+        },
+        "clock": "video",
+        "color": "ffff6a00",
+        "constants": {
+          "input": {
+            "type": "slice",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        },
+        "hidden": [
+          "instances",
+          "mode"
+        ],
+        "name": "Slice Geometry",
+        "thumbnail_visible": true
+      },
+      "3": {
+        "attributes": {
+          "instances": {
+            "type": "integer",
+            "value": 16
+          },
+          "mode": {
+            "type": "integer",
+            "value": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "bounds": {
+          "height": 58,
+          "width": 195,
+          "x": 477,
+          "y": 196
+        },
+        "class": {
+          "id": "77697265-ab950887-37ee-4fd2-9487-c856b6b75c83",
+          "version": 2
+        },
+        "clock": "video",
+        "color": "ffff6a00",
+        "constants": {
+          "input": {
+            "type": "procedural",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          },
+          "thickness": {
+            "type": "float",
+            "value": [
+              0.006,
+              0.006,
+              0.006,
+              0.006,
+              0.006,
+              0.006,
+              0.006,
+              0.006,
+              0.006,
+              0.006,
+              0.006,
+              0.006,
+              0.006,
+              0.006,
+              0.006,
+              0.006
+            ]
+          }
+        },
+        "hidden": [
+          "instances",
+          "mode"
+        ],
+        "name": "Individual Contours",
+        "thumbnail_visible": true
+      },
+      "4": {
+        "attributes": {
+          "antialising-direction": {
+            "type": "integer",
+            "value": 0
+          },
+          "bitdepth": {
+            "type": "integer",
+            "value": 0
+          },
+          "material-dimensions": {
+            "type": "integer",
+            "value": 1
+          },
+          "reduce": {
+            "type": "bool",
+            "value": false
+          },
+          "resolution-absolute": {
+            "type": "float2",
+            "value": [
+              1920,
+              1080
+            ]
+          },
+          "resolution-mode": {
+            "type": "integer",
+            "value": 0
+          },
+          "resolution-relative": {
+            "type": "float2",
+            "value": [
+              1,
+              1
+            ]
+          },
+          "shape-dimensions": {
+            "type": "integer",
+            "value": 16
+          }
+        },
+        "bounds": {
+          "height": 82,
+          "width": 195,
+          "x": 705,
+          "y": 196
+        },
+        "class": {
+          "id": "77697265-EA26-47D6-985A-B4D5DC314BF7",
+          "version": 4
+        },
+        "clock": "video",
+        "color": "ffff6a00",
+        "constants": {
+          "antialiasing": {
+            "type": "float",
+            "value": 2
+          },
+          "camera": {
+            "type": "camera2d",
+            "value": {
+              "view": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              "viewport": {
+                "max": [
+                  1,
+                  1
+                ],
+                "min": [
+                  -1,
+                  -1
+                ]
+              }
+            }
+          },
+          "material": {
+            "type": "color",
+            "value": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          "shape": {
+            "type": "procedural",
+            "value": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ]
+          }
+        },
+        "hidden": [
+          "antialising-direction",
+          "antialiasing",
+          "shape-dimensions",
+          "material-dimensions",
+          "bitdepth",
+          "resolution-absolute",
+          "resolution-relative",
+          "resolution-mode",
+          "reduce"
+        ],
+        "name": "Slice Contours",
+        "thumbnail_visible": true
+      },
+      "6": {
+        "attributes": {
+          "bitdepth": {
+            "type": "integer",
+            "value": 0
+          },
+          "fragment-shader": {
+            "type": "resourceIsf",
+            "value": {
+              "path": {
+                "main": "Resource/ISF/Hs saber 1.isf",
+                "sub": ""
+              },
+              "value": {
+                "inputs": [
+                  {
+                    "name": "inputImage",
+                    "type": "image"
+                  },
+                  {
+                    "name": "sliceLines",
+                    "type": "image"
+                  },
+                  {
+                    "name": "hueColor",
+                    "type": "color",
+                    "label": "Glow Color",
+                    "defaultValue": [
+                      0.14901960784313725,
+                      0.4,
+                      1,
+                      1
+                    ]
+                  },
+                  {
+                    "name": "mixMode",
+                    "type": "long",
+                    "label": "Composite",
+                    "defaultValue": 0
+                  },
+                  {
+                    "name": "coreSize",
+                    "type": "float",
+                    "label": "Core Size",
+                    "defaultValue": 0.0,
+                    "minValue": 0,
+                    "maxValue": 4
+                  },
+                  {
+                    "name": "glowGain",
+                    "type": "float",
+                    "label": "Glow Intensity",
+                    "defaultValue": 2.34,
+                    "minValue": 0,
+                    "maxValue": 4
+                  },
+                  {
+                    "name": "spread",
+                    "type": "float",
+                    "label": "Glow Spread",
+                    "defaultValue": 3.65,
+                    "minValue": 0,
+                    "maxValue": 4
+                  },
+                  {
+                    "name": "glowEnabled",
+                    "type": "bool",
+                    "label": "Enable Glow",
+                    "defaultValue": true
+                  },
+                  {
+                    "name": "overrideTint",
+                    "type": "bool",
+                    "label": "Use Glow Color",
+                    "defaultValue": false
+                  },
+                  {
+                    "name": "glowCurve",
+                    "type": "float",
+                    "label": "Glow Bias",
+                    "defaultValue": 1.92,
+                    "minValue": 0,
+                    "maxValue": 4
+                  }
+                ]
+              }
+            }
+          },
+          "instances": {
+            "type": "integer",
+            "value": 1
+          },
+          "resolution-absolute": {
+            "type": "float2",
+            "value": [
+              1920,
+              1080
+            ]
+          },
+          "resolution-mode": {
+            "type": "integer",
+            "value": 0
+          },
+          "resolution-relative": {
+            "type": "float2",
+            "value": [
+              1,
+              1
+            ]
+          }
+        },
+        "bounds": {
+          "height": 520,
+          "width": 195,
+          "x": 978,
+          "y": 65
+        },
+        "class": {
+          "id": "77697265-4576-4C11-899B-6F11F3275D36",
+          "version": 4
+        },
+        "clock": "video",
+        "color": "ff3069e5",
+        "constants": {
+          "bypass": {
+            "type": "bool",
+            "value": false
+          },
+          "time": {
+            "type": "float",
+            "value": 0
+          },
+          "hueColor": {
+            "type": "color",
+            "value": [
+              0.14901960784313725,
+              0.4,
+              1,
+              1
+            ]
+          },
+          "mixMode": {
+            "type": "integer",
+            "value": 0
+          },
+          "coreSize": {
+            "type": "float",
+            "value": 0.0
+          },
+          "glowGain": {
+            "type": "float",
+            "value": 2.34
+          },
+          "spread": {
+            "type": "float",
+            "value": 3.65
+          },
+          "inputImage": {
+            "type": "texture2d",
+            "value": null
+          },
+          "sliceLines": {
+            "type": "texture2d",
+            "value": null
+          },
+          "glowEnabled": {
+            "type": "bool",
+            "value": true
+          },
+          "overrideTint": {
+            "type": "bool",
+            "value": false
+          },
+          "glowCurve": {
+            "type": "float",
+            "value": 1.92
+          }
+        },
+        "hidden": [
+          "bypass",
+          "bitdepth",
+          "resolution-absolute",
+          "resolution-relative",
+          "resolution-mode",
+          "instances"
+        ],
+        "name": "Saber Renderer",
+        "thumbnail_visible": true
+      },
+      "7": {
+        "attributes": {
+          "instances": {
+            "type": "integer",
+            "value": 1
+          }
+        },
+        "bounds": {
+          "height": 82,
+          "width": 132,
+          "x": 1252,
+          "y": 65
+        },
+        "class": {
+          "id": "77697265-BEEA-4D38-8EE5-0EBA4CBD0AEE",
+          "version": 1
+        },
+        "clock": "video",
+        "color": "ffff6a00",
+        "constants": {
+          "input": {
+            "type": "texture2d",
+            "value": null
+          }
+        },
+        "hidden": [
+          "instances"
+        ],
+        "name": "Texture Out",
+        "thumbnail_visible": true
+      },
+      "10": {
+        "attributes": {
+          "flow": {
+            "type": "flow",
+            "value": "signal"
+          },
+          "instances": {
+            "type": "integer",
+            "value": 1
+          },
+          "options-count": {
+            "type": "integer",
+            "value": 0
+          },
+          "widget": {
+            "type": "integer",
+            "value": 0
+          }
+        },
+        "bounds": {
+          "height": 82,
+          "width": 130,
+          "x": 35,
+          "y": 655
+        },
+        "class": {
+          "id": "77697265-4C9E-4F75-B4F0-5415B713EA1B",
+          "version": 3
+        },
+        "clock": "video",
+        "color": "ffff6a00",
+        "constants": {
+          "input": {
+            "type": "color",
+            "value": [
+              0.14901960784313725,
+              0.4,
+              1,
+              1
+            ]
+          }
+        },
+        "hidden": [
+          "input",
+          "instances",
+          "flow",
+          "options-count",
+          "widget"
+        ],
+        "name": "Glow Color",
+        "thumbnail_visible": true
+      },
+      "11": {
+        "attributes": {
+          "flow": {
+            "type": "flow",
+            "value": "signal"
+          },
+          "has-max": {
+            "type": "bool",
+            "value": true
+          },
+          "has-min": {
+            "type": "bool",
+            "value": true
+          },
+          "instances": {
+            "type": "integer",
+            "value": 1
+          },
+          "max": {
+            "type": "integer",
+            "value": 3
+          },
+          "min": {
+            "type": "integer",
+            "value": 0
+          },
+          "options-count": {
+            "type": "integer",
+            "value": 4
+          },
+          "unit": {
+            "type": "integer",
+            "value": 0
+          },
+          "widget": {
+            "type": "integer",
+            "value": 2
+          },
+          "option0-label": {
+            "type": "string",
+            "value": "Over Input"
+          },
+          "option0-value": {
+            "type": "integer",
+            "value": 0
+          },
+          "option1-label": {
+            "type": "string",
+            "value": "Black"
+          },
+          "option1-value": {
+            "type": "integer",
+            "value": 1
+          },
+          "option2-label": {
+            "type": "string",
+            "value": "Transparent"
+          },
+          "option2-value": {
+            "type": "integer",
+            "value": 2
+          },
+          "option3-label": {
+            "type": "string",
+            "value": "Add"
+          },
+          "option3-value": {
+            "type": "integer",
+            "value": 3
+          }
+        },
+        "bounds": {
+          "height": 82,
+          "width": 130,
+          "x": 35,
+          "y": 760
+        },
+        "class": {
+          "id": "77697265-2649-4abb-b38f-4e1005183415",
+          "version": 2
+        },
+        "clock": "video",
+        "color": "fff26eb5",
+        "constants": {
+          "input": {
+            "type": "integer",
+            "value": 0
+          }
+        },
+        "hidden": [
+          "input",
+          "instances",
+          "flow",
+          "has-min",
+          "min",
+          "has-max",
+          "max",
+          "options-count",
+          "widget",
+          "unit",
+          "option0-label",
+          "option0-value",
+          "option1-label",
+          "option1-value",
+          "option2-label",
+          "option2-value",
+          "option3-label",
+          "option3-value"
+        ],
+        "name": "Composite",
+        "thumbnail_visible": true
+      },
+      "13": {
+        "attributes": {
+          "flow": {
+            "type": "flow",
+            "value": "signal"
+          },
+          "has-max": {
+            "type": "bool",
+            "value": true
+          },
+          "has-min": {
+            "type": "bool",
+            "value": true
+          },
+          "instances": {
+            "type": "integer",
+            "value": 1
+          },
+          "max": {
+            "type": "float",
+            "value": 4
+          },
+          "min": {
+            "type": "float",
+            "value": 0
+          },
+          "options-count": {
+            "type": "integer",
+            "value": 0
+          },
+          "unit": {
+            "type": "integer",
+            "value": 0
+          },
+          "widget": {
+            "type": "integer",
+            "value": 0
+          }
+        },
+        "bounds": {
+          "height": 82,
+          "width": 130,
+          "x": 205,
+          "y": 445
+        },
+        "class": {
+          "id": "77697265-D235-4A6A-B661-02ABE55C72FF",
+          "version": 3
+        },
+        "clock": "video",
+        "color": "ffff6a00",
+        "constants": {
+          "input": {
+            "type": "float",
+            "value": 0.0
+          }
+        },
+        "hidden": [
+          "input",
+          "instances",
+          "flow",
+          "has-min",
+          "min",
+          "has-max",
+          "max",
+          "options-count",
+          "widget",
+          "unit"
+        ],
+        "name": "Core Size",
+        "thumbnail_visible": true
+      },
+      "16": {
+        "attributes": {
+          "flow": {
+            "type": "flow",
+            "value": "signal"
+          },
+          "has-max": {
+            "type": "bool",
+            "value": true
+          },
+          "has-min": {
+            "type": "bool",
+            "value": true
+          },
+          "instances": {
+            "type": "integer",
+            "value": 1
+          },
+          "max": {
+            "type": "float",
+            "value": 4
+          },
+          "min": {
+            "type": "float",
+            "value": 0
+          },
+          "options-count": {
+            "type": "integer",
+            "value": 0
+          },
+          "unit": {
+            "type": "integer",
+            "value": 0
+          },
+          "widget": {
+            "type": "integer",
+            "value": 0
+          }
+        },
+        "bounds": {
+          "height": 82,
+          "width": 130,
+          "x": 375,
+          "y": 445
+        },
+        "class": {
+          "id": "77697265-D235-4A6A-B661-02ABE55C72FF",
+          "version": 3
+        },
+        "clock": "video",
+        "color": "ffff6a00",
+        "constants": {
+          "input": {
+            "type": "float",
+            "value": 2.34
+          }
+        },
+        "hidden": [
+          "input",
+          "instances",
+          "flow",
+          "has-min",
+          "min",
+          "has-max",
+          "max",
+          "options-count",
+          "widget",
+          "unit"
+        ],
+        "name": "Glow Intensity",
+        "thumbnail_visible": true
+      },
+      "17": {
+        "attributes": {
+          "flow": {
+            "type": "flow",
+            "value": "signal"
+          },
+          "has-max": {
+            "type": "bool",
+            "value": true
+          },
+          "has-min": {
+            "type": "bool",
+            "value": true
+          },
+          "instances": {
+            "type": "integer",
+            "value": 1
+          },
+          "max": {
+            "type": "float",
+            "value": 4
+          },
+          "min": {
+            "type": "float",
+            "value": 0
+          },
+          "options-count": {
+            "type": "integer",
+            "value": 0
+          },
+          "unit": {
+            "type": "integer",
+            "value": 0
+          },
+          "widget": {
+            "type": "integer",
+            "value": 0
+          }
+        },
+        "bounds": {
+          "height": 82,
+          "width": 130,
+          "x": 375,
+          "y": 550
+        },
+        "class": {
+          "id": "77697265-D235-4A6A-B661-02ABE55C72FF",
+          "version": 3
+        },
+        "clock": "video",
+        "color": "ffff6a00",
+        "constants": {
+          "input": {
+            "type": "float",
+            "value": 3.65
+          }
+        },
+        "hidden": [
+          "input",
+          "instances",
+          "flow",
+          "has-min",
+          "min",
+          "has-max",
+          "max",
+          "options-count",
+          "widget",
+          "unit"
+        ],
+        "name": "Glow Spread",
+        "thumbnail_visible": true
+      },
+      "30": {
+        "attributes": {
+          "bool-view": {
+            "type": "integer",
+            "value": 0
+          },
+          "flow": {
+            "type": "flow",
+            "value": "signal"
+          },
+          "instances": {
+            "type": "integer",
+            "value": 1
+          }
+        },
+        "bounds": {
+          "height": 82,
+          "width": 130,
+          "x": 35,
+          "y": 1100
+        },
+        "class": {
+          "id": "77697265-999C-4F8B-8B9D-3646DC68AA69",
+          "version": 2
+        },
+        "clock": "video",
+        "color": "ffff6a00",
+        "constants": {
+          "input": {
+            "type": "bool",
+            "value": true
+          }
+        },
+        "hidden": [
+          "input",
+          "instances",
+          "flow",
+          "bool-view"
+        ],
+        "name": "Enable Glow",
+        "thumbnail_visible": true
+      },
+      "31": {
+        "attributes": {
+          "bool-view": {
+            "type": "integer",
+            "value": 0
+          },
+          "flow": {
+            "type": "flow",
+            "value": "signal"
+          },
+          "instances": {
+            "type": "integer",
+            "value": 1
+          }
+        },
+        "bounds": {
+          "height": 82,
+          "width": 130,
+          "x": 198,
+          "y": 1100
+        },
+        "class": {
+          "id": "77697265-999C-4F8B-8B9D-3646DC68AA69",
+          "version": 2
+        },
+        "clock": "video",
+        "color": "ffff6a00",
+        "constants": {
+          "input": {
+            "type": "bool",
+            "value": false
+          }
+        },
+        "hidden": [
+          "input",
+          "instances",
+          "flow",
+          "bool-view"
+        ],
+        "name": "Use Glow Color",
+        "thumbnail_visible": true
+      },
+      "32": {
+        "attributes": {
+          "flow": {
+            "type": "flow",
+            "value": "signal"
+          },
+          "has-max": {
+            "type": "bool",
+            "value": true
+          },
+          "has-min": {
+            "type": "bool",
+            "value": true
+          },
+          "instances": {
+            "type": "integer",
+            "value": 1
+          },
+          "max": {
+            "type": "float",
+            "value": 4
+          },
+          "min": {
+            "type": "float",
+            "value": 0
+          },
+          "options-count": {
+            "type": "integer",
+            "value": 0
+          },
+          "unit": {
+            "type": "integer",
+            "value": 0
+          },
+          "widget": {
+            "type": "integer",
+            "value": 0
+          }
+        },
+        "bounds": {
+          "height": 82,
+          "width": 130,
+          "x": 361,
+          "y": 1100
+        },
+        "class": {
+          "id": "77697265-D235-4A6A-B661-02ABE55C72FF",
+          "version": 3
+        },
+        "clock": "video",
+        "color": "ffff6a00",
+        "constants": {
+          "input": {
+            "type": "float",
+            "value": 1.92
+          }
+        },
+        "hidden": [
+          "input",
+          "instances",
+          "flow",
+          "has-min",
+          "min",
+          "has-max",
+          "max",
+          "options-count",
+          "widget",
+          "unit"
+        ],
+        "name": "Glow Bias",
+        "thumbnail_visible": true
+      },
+      "53": {
+        "attributes": {},
+        "bounds": {
+          "height": 106,
+          "width": 195,
+          "x": 730,
+          "y": -80
+        },
+        "class": {
+          "id": "77697265-896F-4C6D-AF54-35624F8E23D8",
+          "version": 0
+        },
+        "clock": "video",
+        "color": "ffff6a00",
+        "constants": {},
+        "hidden": [],
+        "name": "Transport Time",
+        "thumbnail_visible": true
+      }
+    },
+    "ui": {
+      "camera": {
+        "x": 0,
+        "y": 0,
+        "zoom": 0.75
+      },
+      "selection": []
+    }
+  },
+  "resources": {},
+  "ui": {
+    "audio": {
+      "routing": {
+        "in": {},
+        "out": [
+          null,
+          null
+        ]
+      }
+    },
+    "deviceConnections": {
+      "input": {
+        "0": "Test Card",
+        "1": "slice_stage_droid_masks"
+      }
+    },
+    "transport": {
+      "bpm": 120,
+      "time-signature": [
+        4,
+        4
+      ]
+    },
+    "video": {
+      "routing": {
+        "out": {
+          "Display 1": null,
+          "Display 2": null,
+          "Display 3": null,
+          "Display 4": null
+        }
+      }
+    },
+    "monitors": [
+      {
+        "instance": 0,
+        "node": 7
+      }
+    ]
+  }
+}

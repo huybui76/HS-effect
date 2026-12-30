@@ -82,16 +82,16 @@ int main( int argc, char** argv )
 		return 4;
 	}
 
-	SetParam( pm, inst, 9, 0.3f );
-	SetParam( pm, inst, 27, 0.05f );
+	SetParam( pm, inst, 10, 0.3f );
+	SetParam( pm, inst, 28, 0.05f );
 	if( argc > 6 )
-		SetParam( pm, inst, 19, (float)atoi( argv[ 6 ] ) );
+		SetParam( pm, inst, 20, (float)atoi( argv[ 6 ] ) );
 
 	int ev     = atoi( argv[ 3 ] );
 	int frames = atoi( argv[ 4 ] );
 	int delay  = atoi( argv[ 5 ] );
-	SetParam( pm, inst, (unsigned)ev, 1.0f );
-	SetParam( pm, inst, (unsigned)ev, 0.0f );
+	SetParam( pm, inst, (unsigned)ev + 1, 1.0f );
+	SetParam( pm, inst, (unsigned)ev + 1, 0.0f );
 
 	FFGLTextureStruct ts   = { (FFUInt32)W, (FFUInt32)H, (FFUInt32)W, (FFUInt32)H, tex };
 	FFGLTextureStruct* tp  = &ts;

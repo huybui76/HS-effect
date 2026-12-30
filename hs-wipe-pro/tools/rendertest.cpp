@@ -101,11 +101,6 @@ int main( int argc, char** argv )
 
 	int dir = atoi( argv[ 3 ] );
 	SetParam( plugMain, inst, 0, (float)dir );
-	SetParam( plugMain, inst, 4, 0.55f );
-	SetParam( plugMain, inst, 7, 1.0f );
-	SetParam( plugMain, inst, 8, 0.35f );
-	SetParam( plugMain, inst, 13, 1.5f );
-	SetParam( plugMain, inst, 18, 0.0f );
 
 	FFGLTextureStruct texStruct = { (FFUInt32)W, (FFUInt32)H, (FFUInt32)W, (FFUInt32)H, tex };
 	FFGLTextureStruct* texPtr   = &texStruct;
@@ -120,8 +115,8 @@ int main( int argc, char** argv )
 
 	if( argc > 8 )
 	{
-		SetParam( plugMain, inst, (unsigned)atoi( argv[ 8 ] ), 1.0f );
-		SetParam( plugMain, inst, (unsigned)atoi( argv[ 8 ] ), 0.0f );
+		SetParam( plugMain, inst, (unsigned)atoi( argv[ 8 ] ) + 1, 1.0f );
+		SetParam( plugMain, inst, (unsigned)atoi( argv[ 8 ] ) + 1, 0.0f );
 	}
 	if( argc > 7 )
 	{

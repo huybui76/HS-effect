@@ -1,0 +1,346 @@
+/*{
+  "ISFVSN": "2",
+  "DESCRIPTION": "Default blue glow on the selected slice contours.",
+  "CATEGORIES": [
+    "Effect",
+    "Glow"
+  ],
+  "INPUTS": [
+    {
+      "NAME": "inputImage",
+      "TYPE": "image"
+    },
+    {
+      "NAME": "sliceLines",
+      "TYPE": "image"
+    },
+    {
+      "NAME": "hueColor",
+      "TYPE": "color",
+      "LABEL": "Glow Color",
+      "DEFAULT": [
+        0.14901960784313725,
+        0.4,
+        1,
+        1
+      ]
+    },
+    {
+      "NAME": "mixMode",
+      "TYPE": "long",
+      "LABEL": "Composite",
+      "VALUES": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "LABELS": [
+        "Over Input",
+        "Black",
+        "Transparent",
+        "Add"
+      ],
+      "DEFAULT": 0
+    },
+    {
+      "NAME": "coreSize",
+      "TYPE": "float",
+      "LABEL": "Core Size",
+      "MIN": 0,
+      "MAX": 4,
+      "DEFAULT": 0.0
+    },
+    {
+      "NAME": "glowGain",
+      "TYPE": "float",
+      "LABEL": "Glow Intensity",
+      "MIN": 0,
+      "MAX": 4,
+      "DEFAULT": 2.34
+    },
+    {
+      "NAME": "spread",
+      "TYPE": "float",
+      "LABEL": "Glow Spread",
+      "MIN": 0,
+      "MAX": 4,
+      "DEFAULT": 3.65
+    },
+    {
+      "NAME": "glowEnabled",
+      "TYPE": "bool",
+      "LABEL": "Enable Glow",
+      "DEFAULT": true
+    },
+    {
+      "NAME": "overrideTint",
+      "TYPE": "bool",
+      "LABEL": "Use Glow Color",
+      "DEFAULT": false
+    },
+    {
+      "NAME": "glowCurve",
+      "TYPE": "float",
+      "LABEL": "Glow Bias",
+      "DEFAULT": 1.92,
+      "MIN": 0,
+      "MAX": 4
+    }
+  ],
+  "PASSES": [
+    {
+      "TARGET": "seeds",
+      "WIDTH": "max(1,floor($WIDTH*min(0.125,min(512/$WIDTH,128/$HEIGHT))))",
+      "HEIGHT": "max(1,floor($HEIGHT*min(0.125,min(512/$WIDTH,128/$HEIGHT))))",
+      "FLOAT": false
+    },
+    {
+      "TARGET": "rowOffsets",
+      "WIDTH": "max(1,floor($WIDTH*min(0.125,min(512/$WIDTH,128/$HEIGHT))))",
+      "HEIGHT": "max(1,floor($HEIGHT*min(0.125,min(512/$WIDTH,128/$HEIGHT))))",
+      "FLOAT": true
+    },
+    {
+      "TARGET": "distanceField",
+      "WIDTH": "max(1,floor($WIDTH*min(0.125,min(512/$WIDTH,128/$HEIGHT))))",
+      "HEIGHT": "max(1,floor($HEIGHT*min(0.125,min(512/$WIDTH,128/$HEIGHT))))",
+      "FLOAT": true
+    },
+    {
+      "TARGET": "joinedField",
+      "WIDTH": "max(1,floor($WIDTH*min(0.125,min(512/$WIDTH,128/$HEIGHT))))",
+      "HEIGHT": "max(1,floor($HEIGHT*min(0.125,min(512/$WIDTH,128/$HEIGHT))))",
+      "FLOAT": true
+    },
+    {
+      "TARGET": "softField",
+      "WIDTH": "max(1,floor($WIDTH*min(0.125,min(512/$WIDTH,128/$HEIGHT))))",
+      "HEIGHT": "max(1,floor($HEIGHT*min(0.125,min(512/$WIDTH,128/$HEIGHT))))",
+      "FLOAT": true
+    },
+    {}
+  ]
+}*/
+const int MAX_REACH = 64;
+
+float sliceLine(vec2 uv) {
+    vec2 halfPixel = 0.5 / IMG_SIZE(sliceLines);
+    return IMG_NORM_PIXEL(sliceLines, clamp(uv, halfPixel, 1.0 - halfPixel)).a;
+}
+
+float contourSeed(vec2 uv) {
+    vec2 stepUV = 0.40 / RENDERSIZE;
+    float peak = 0.0;
+    for (int y = -1; y <= 1; ++y) {
+        for (int x = -1; x <= 1; ++x) {
+            peak = max(peak, sliceLine(uv + vec2(x, y) * stepUV));
+        }
+    }
+    return step(0.055, peak);
+}
+
+vec2 nearestRow(vec2 uv, float reach) {
+    if (IMG_NORM_PIXEL(seeds, uv).r > 0.5) return vec2(0.0, 1.0);
+    float dx = 1.0 / RENDERSIZE.x;
+    for (int i = 1; i <= MAX_REACH; i += 2) {
+        float d = float(i);
+        if (d > reach) break;
+        vec2 l = uv - vec2(d * dx, 0.0);
+        vec2 r = uv + vec2(d * dx, 0.0);
+        bool left = l.x >= 0.0 && IMG_NORM_PIXEL(seeds, vec2(max(0.5 * dx, l.x - 0.5 * dx), uv.y)).r > 0.25;
+        bool right = r.x <= 1.0 && IMG_NORM_PIXEL(seeds, vec2(min(1.0 - 0.5 * dx, r.x + 0.5 * dx), uv.y)).r > 0.25;
+        if (!left && !right) continue;
+        if ((left && IMG_NORM_PIXEL(seeds, l).r > 0.5) ||
+            (right && IMG_NORM_PIXEL(seeds, r).r > 0.5)) return vec2(d, 1.0);
+        if (d + 1.0 <= reach) return vec2(d + 1.0, 1.0);
+        break;
+    }
+    return vec2(0.0);
+}
+
+vec2 distanceToContour(vec2 uv, float reach) {
+    vec2 row = IMG_NORM_PIXEL(rowOffsets, uv).rg;
+    float best = row.y > 0.5 ? row.x * row.x : reach * reach;
+    for (int i = 1; i <= MAX_REACH; ++i) {
+        float d = float(i);
+        float dy = d * d;
+        if (dy >= best) break;
+        vec2 stepUV = vec2(0.0, d / RENDERSIZE.y);
+        vec2 hi = uv + stepUV;
+        vec2 lo = uv - stepUV;
+        vec2 a = IMG_NORM_PIXEL(rowOffsets, hi).rg;
+        vec2 b = IMG_NORM_PIXEL(rowOffsets, lo).rg;
+        if (hi.y <= 1.0 && a.y > 0.5) best = min(best, dy + a.x * a.x);
+        if (lo.y >= 0.0 && b.y > 0.5) best = min(best, dy + b.x * b.x);
+    }
+    float d = sqrt(best);
+    return vec2(d / min(RENDERSIZE.x, RENDERSIZE.y), 1.0 - smoothstep(0.92 * reach, reach, d));
+}
+
+// A planar distance ramp averages to its center. At a junction the
+// average falls below that ramp, where both edges contribute light.
+// Drift is evaluated on the small field and never moves the slice geometry.
+float shimmer(vec2 uv) {
+    vec2 p = uv * RENDERSIZE / min(RENDERSIZE.x, RENDERSIZE.y);
+    float t = TIME * 0.91;
+    return 0.39*sin(dot(p,vec2(19.7,27.3)) + 1.21*t + sin(0.63*t + p.y*8.0))
+         + 0.29*sin(dot(p,vec2(-42.1,37.2)) + 1.86*t)
+         + 0.17*sin(dot(p,vec2(81.4,-69.8)) - 2.71*t)
+         + 0.15*sin(dot(p,vec2(142.9,171.3)) + 3.85*t);
+}
+
+vec2 joinContours(vec2 uv) {
+    vec2 field = IMG_NORM_PIXEL(distanceField, uv).rg;
+    if (field.r <= 0.0 || field.g <= 0.0) return field;
+    float size = min(RENDERSIZE.x, RENDERSIZE.y);
+    float depth = field.r * size;
+    float radius = min(depth, 0.25 * size);
+    float total = 0.0;
+    for (int i = 0; i < 24; ++i) {
+        float angle = 6.2831853 * (float(i) + 0.5) / 24.0;
+        vec2 dir = vec2(cos(angle), sin(angle));
+        vec2 offset = dir * radius / RENDERSIZE;
+        total += IMG_NORM_PIXEL(distanceField, uv + offset).r;
+        total += IMG_NORM_PIXEL(distanceField, uv + offset * 0.55).r;
+    }
+    float bend = max(field.r - total / 48.0, 0.0);
+    // For perpendicular edges the two rings give mean deviation
+    // sqrt(2)/pi * (1 + 0.55)/2 ~= 0.349 radii at the bisector.
+    // Ease the correction there so the gradient does not reverse.
+    float junction = clamp(bend * size / (0.349 * radius), 0.0, 1.0);
+    float weight = (1.66 - 0.40 * junction) * (1.0 - smoothstep(0.29, 0.55, field.r));
+    field.r = max(field.r * 0.55, field.r - weight * bend);
+    return field;
+}
+
+float glowProfile(float depth) {
+    float d = depth * pow(3.65 / max(spread, 0.05), 1.025);
+    // Extend the tail only outside the bright band. Use geometric depth
+    // so a narrow Spread cannot light up the entire slice.
+    float farGlow = smoothstep(0.245, 0.50, depth) * smoothstep(1.2, 4.0, spread);
+    d *= 1.0 - 0.125 * farGlow;
+    float halo = 0.89 * exp(-d / 0.02745) + 0.237 / (1.0 + (d / 0.176) * (d / 0.176));
+    // Restrict the low-spread tail without dimming the bright core.
+    halo *= 1.0 - 0.45 * (1.0 - smoothstep(2.0, 3.9, spread)) * smoothstep(0.24, 0.64, d);
+    float curve = glowCurve <= 1.0 ? mix(1.52, 1.10, glowCurve)
+        : (glowCurve <= 1.92 ? mix(1.10, 1.0, (glowCurve - 1.0) / 0.92)
+                           : mix(1.0, 0.927, (glowCurve - 1.92) / 2.08));
+    return pow(halo, curve) * pow(glowGain, 0.90) * smoothstep(0.0, 0.20, spread);
+}
+
+// Sample both sides of the actual contour, independently of the glow.
+float coreCross(vec2 uv, float offset) {
+    vec2 d = offset / RENDERSIZE;
+    vec4 taps = vec4(sliceLine(uv+vec2(d.x,0)), sliceLine(uv-vec2(d.x,0)),
+                     sliceLine(uv+vec2(0,d.y)), sliceLine(uv-vec2(0,d.y)));
+    return max(max(taps.x,taps.y),max(taps.z,taps.w));
+}
+
+float coreMask(vec2 uv, vec3 field) {
+    if (coreSize <= 0.0 || field.r > 0.045) return 0.0;
+    float size = min(RENDERSIZE.x, RENDERSIZE.y);
+    // Wire renders a 0.006 inside edge in coordinates spanning two units.
+    float halfStroke = 0.003 * size;
+    // A fixed thin seed preserves shared edges at subpixel radii.
+    // Fade its coverage first, then grow a continuous, feathered band.
+    float pulse = field.b;
+    float variation = pulse * (0.045 + 0.05 / (1.0 + coreSize));
+    float delta = size * max(0.0, 0.00305 * coreSize * (1.0 + variation) - 0.00145);
+    float line = sliceLine(uv);
+    for (int i=1; i<=4; ++i) {
+        float r = min(delta,float(i)*halfStroke);
+        line = max(line,coreCross(uv,r));
+        if (r >= delta) break;
+    }
+    float fade = smoothstep(0.0,0.88,coreSize);
+    // The finer core needs less energy and a softer transition into the halo.
+    float fine = 1.0 - smoothstep(1.0,1.5,coreSize);
+    float medium = smoothstep(1.5,2.0,coreSize) * (1.0 - smoothstep(2.0,3.0,coreSize));
+    float edge = smoothstep(0.07,0.41 + 0.28*fine + 0.07*medium,line);
+    // Feather the contour between successive widths, keeping the center solid.
+    float blend = (1.0-fine)*(1.0-medium)*(1.0-smoothstep(2.0,3.0,coreSize));
+    if (blend > 0.0) {
+        float feather = 0.00105 * size;
+        float outer = coreCross(uv,delta+feather);
+        float inner = max(sliceLine(uv),coreCross(uv,max(0.0,delta-feather)));
+        edge = mix(edge, 0.5*(smoothstep(0.07,0.41,outer)+smoothstep(0.07,0.41,inner)), 0.46*blend);
+    }
+    if (medium > 0.0 || fine > 0.0) {
+        float inner = max(sliceLine(uv),coreCross(uv,max(0.0,delta - 0.0024*size)));
+        float outer = coreCross(uv,delta + 0.0013*size);
+        float shoulder = smoothstep(0.07,0.41,inner);
+        // Outer edges have only one side of the contour. Ease the
+        // shoulder there so it stays visible where the viewport clips it.
+        vec2 border = min(uv,1.0-uv) * RENDERSIZE;
+        float outerEdge = 1.0 - smoothstep(halfStroke*4.0,halfStroke*6.0,min(border.x,border.y));
+        edge = mix(edge,shoulder,(0.23*medium+0.14*fine)*(1.0-outerEdge));
+        edge = mix(edge, max(edge,smoothstep(0.07,0.41,outer)), (0.14+0.17*outerEdge)*medium);
+    }
+    float gain = 0.655 - 0.021 * (1.0 - smoothstep(2.0,3.0,coreSize)) + 0.004*fine;
+    return edge * fade * (gain + (0.035 + 0.021 * smoothstep(2.0,4.0,coreSize)) * pulse);
+
+}
+
+// Integrate the joined field on a disk. Its radius shrinks at the core,
+// keeping the slice edge registered while removing diagonal ridges.
+vec4 softenJoin(vec2 uv) {
+    vec3 center = IMG_NORM_PIXEL(joinedField, uv).rgb;
+    float size = min(RENDERSIZE.x, RENDERSIZE.y);
+    float radius = min(0.09, center.r * 0.85) * size;
+    float mean = 0.0;
+    for (int i = 0; i < 32; ++i) {
+        float t = float(i) + 0.5;
+        vec2 dir = vec2(cos(2.39996*t), sin(2.39996*t));
+        mean += IMG_NORM_PIXEL(joinedField, uv + dir * sqrt(t/32.0) * radius / RENDERSIZE).r;
+    }
+    // Look for two approaching boundaries. A parallel pair of edges
+    // only changes distance along one axis, unlike the inside of a corner.
+    vec2 axis = min(0.32, center.r) * size / RENDERSIZE;
+    float raw = IMG_NORM_PIXEL(distanceField, uv).r;
+    float xNear = min(IMG_NORM_PIXEL(distanceField, uv + vec2(axis.x, 0)).r,
+                      IMG_NORM_PIXEL(distanceField, uv - vec2(axis.x, 0)).r);
+    float yNear = min(IMG_NORM_PIXEL(distanceField, uv + vec2(0, axis.y)).r,
+                      IMG_NORM_PIXEL(distanceField, uv - vec2(0, axis.y)).r);
+    float crossLight = smoothstep(0.0, max(0.03, min(0.26, center.r)), raw - max(xNear, yNear));
+    float tail = smoothstep(0.26, 0.46, raw) * smoothstep(2.0, 4.0, spread);
+    float depth = mix(center.r, mean/32.0, 0.90);
+    depth *= 1.0 - crossLight * (0.055 + 0.16 * tail + 0.035 * smoothstep(0.41, 0.50, raw) * tail);
+    // Avoid a bright diagonal shelf at small spreads.
+    float narrow = 1.0 - smoothstep(2.0, 3.8, spread);
+    depth *= 1.0 + 0.14 * narrow * crossLight * smoothstep(0.15, 0.24, raw)
+                 * (1.0 - smoothstep(0.30, 0.41, raw));
+    return vec4(depth, center.gb, 1.0);
+}
+
+void main() {
+    vec2 uv = isf_FragNormCoord;
+    bool glowOn = glowEnabled && glowGain > 0.0 && spread > 0.0;
+    if (PASSINDEX < 5) {
+        gl_FragColor = vec4(0.0);
+        if (!glowOn && coreSize <= 0.0) return;
+        float reach = min(float(MAX_REACH), ceil(min(RENDERSIZE.x, RENDERSIZE.y) * 0.56));
+        if (PASSINDEX == 0) gl_FragColor = vec4(contourSeed(uv), 0.0, 0.0, 1.0);
+        if (PASSINDEX == 1) gl_FragColor = vec4(nearestRow(uv, reach), 0.0, 1.0);
+        if (PASSINDEX == 4) gl_FragColor = softenJoin(uv);
+        if (PASSINDEX == 3) gl_FragColor = vec4(joinContours(uv), shimmer(uv), 1.0);
+        if (PASSINDEX == 2) gl_FragColor = vec4(distanceToContour(uv, reach), 0.0, 1.0);
+        return;
+    }
+    vec3 light = vec3(0.0);
+    vec3 field = IMG_NORM_PIXEL(softField, uv).rgb;
+    if (glowOn) {
+        vec3 rgb = overrideTint ? hueColor.rgb * hueColor.a : vec3(0.139, 0.382, 1.0);
+        float drift = field.b * (1.0 - smoothstep(0.08,0.35,field.r));
+        float distanceFromEdge = field.r * (1.0 + 0.052 * drift);
+        light = rgb * glowProfile(distanceFromEdge) * field.g * (1.0 - 0.014 * drift);
+    }
+    light = clamp(light + vec3(coreMask(uv, field)), 0.0, 1.0);
+    if (mixMode == 1) { gl_FragColor = vec4(light, 1.0); return; }
+    float coverage = max(light.r, max(light.g, light.b));
+    if (mixMode == 2) { gl_FragColor = vec4(light, coverage); return; }
+    vec4 base = IMG_NORM_PIXEL(inputImage, uv);
+    float alpha = base.a + (1.0 - base.a) * coverage;
+    vec3 rgb = mixMode == 3 ? min(base.rgb + light, vec3(alpha)) : base.rgb + (1.0 - base.rgb) * light;
+    gl_FragColor = vec4(rgb, alpha);
+}

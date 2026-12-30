@@ -14,11 +14,14 @@ PluginInfo MakeInfo()
 	info.description = "Event driven UP/DOWN/RIGHT/LEFT/SHAPE wipes, 13 spread types, 21 shapes, trail, glow, MIDI safe buttons.";
 	info.about       = "HS Wipe Pro - FFGL 2.1 effect.";
 	info.majorVersion = 2;
-	info.minorVersion = 0;
+	info.minorVersion = 1;
 	return info;
 }
 
 const int kSlots = 4;
+// Button Trigger choices 1..7 deliberately match the manual event indices.
+enum Button : unsigned { Default, Up, Down, Right, Left, Shape, All, RandomButton, Stop };
+constexpr unsigned kTriggerParam = 0;
 
 float RateForSpeed( float speed )
 {
@@ -33,21 +36,26 @@ public:
 	WipePro();
 
 	FFResult SetFloatParameter( unsigned int index, float value ) override;
-	FFResult SetTime( double t ) override;
+	FFResult Connect() override;
+	FFResult Disconnect() override;
 	void Update() override;
 
 private:
 	void AddHueColor( const std::string& name, float hue, float sat, float alphaDefault );
 	void Fire( int dir );
+	void Trigger( unsigned button );
+	void ClearWipes();
 	float Now() const { return timeNow; }
 
-	float hostTime    = 0.0f;
-	bool hasHostTime  = false;
+	unsigned firstSpeed = 0;
+	bool pendingActivation = false;
+	bool manualEvent = false;
+	unsigned syncParam = 0;
+	float previousPhase = 0.0f;
+
 
 	float start[ 5 ][ kSlots ];
 	int slot[ 5 ];
-	GLint startLoc = -1;
-	GLint durLoc   = -1;
 };
 
 static const char _fragmentShader[] = R"(
@@ -374,8 +382,23 @@ float wipeI( vec2 u, int w, float ph )
 		return profileE( headPos - a, Trail, Softness, 1.0 );
 	}
 
-	vec2 h = vec2( r );
 	int s  = int( ShapeType + 0.5 );
+	int spread = int( SpreadType + 0.5 );
+	if( s == 2 )
+	{
+		// The last trailing edge must clear the farthest corner before ph reaches 1.
+		vec2 farCorner = ( 0.5 + abs( vec2( CenterX, CenterY ) - 0.5 ) ) * resolution;
+		if( DotScreen ) farCorner += vec2( mix( 4.0, 64.0, DotScale ) * 0.5 );
+		float margin = SpreadAmount * rmx * 0.35;
+		if( spread == 0 || spread == 5 || spread == 10 ) margin = 0.0;
+		if( spread == 6 || spread == 9 ) margin *= 1.5;
+		if( spread == 7 ) margin = ( 0.30 + SpreadAmount * 0.25 ) * rmx;
+		float tail = Trail;
+		if( spread != 7 && RippleEchoes >= 0.5 )
+			tail = max( tail, floor( RippleEchoes + 0.5 ) * ( Trail + EchoGap ) + 0.6 * Trail );
+		r = ph * ( length( farCorner ) + tail * length( resolution ) + margin + 1.0 );
+	}
+	vec2 h = vec2( r );
 	if( s == 0 || s == 3 || s == 5 || s == 17 || s == 18 || s == 19 )
 		h = r * vec2( resolution.x / resolution.y, 1.0 );
 
@@ -395,7 +418,10 @@ float wipeI( vec2 u, int w, float ph )
 		return ( 1.0 - smoothstep( -0.75, 0.75, dd ) ) * step( 0.01, grow ) * step( 0.5, r );
 	}
 
+	// Blinds repeats indefinitely. Let the circle's trailing edge clear each band.
+	float radial = d;
 	d = spreadShape( d, p, length( p ), pxl );
+	if( s == 2 && spread == 5 ) d = mix( d, radial, smoothstep( 0.7, 1.0, ph ) );
 
 	float unit = length( resolution );
 	return profileE( -d, Trail * unit, max( Softness * unit * 0.25, 1.0 ), unit ) * step( 0.0, r - 0.5 );
@@ -455,7 +481,7 @@ void main()
 		vec2 cc    = ( floor( px / cell ) + 0.5 ) * cell;
 		vec4 cl    = layerAt( cc / resolution, mI );
 		float rad  = cell * 0.5 * 0.95 * sqrt( clamp( cl.a, 0.0, 1.0 ) );
-		float dI   = 1.0 - smoothstep( rad - 0.8, rad + 0.8, length( px - cc ) );
+		float dI   = cl.a > 0.0 ? 1.0 - smoothstep( rad - 0.8, rad + 0.8, length( px - cc ) ) : 0.0;
 		vec3 cc3   = cl.a > 0.0 ? cl.rgb / cl.a : vec3( 0.0 );
 		fx         = vec4( cc3 * dI, dI );
 		mI         = dI;
@@ -475,7 +501,9 @@ void main()
 	}
 	if( int( Area + 0.5 ) == 1 )
 		fx *= src.a;
-	fragColor = fx + src * ( 1.0 - fx.a );
+	// Mask already outputs only masked input above. All other modes
+	// produce premultiplied wipe pixels without the router background.
+	fragColor = Composite > 0.5 ? fx : fx + src * ( 1.0 - fx.a );
 }
 )";
 
@@ -494,47 +522,84 @@ void WipePro::Fire( int dir )
 	start[ dir ][ s ] = Now();
 }
 
+void WipePro::ClearWipes()
+{
+	for( int i = 0; i < 5; ++i )
+	{
+		slot[ i ] = 0;
+		for( float& t : start[ i ] )
+			t = -1.0f;
+	}
+}
+
+void WipePro::Trigger( unsigned button )
+{
+	if( button >= Up && button <= Shape )
+		Fire( button - Up );
+	else if( button == All )
+	{
+		for( int i = 0; i < 5; ++i )
+			Fire( i );
+	}
+	else if( button == RandomButton )
+		Fire( rand() % 5 );
+	else if( button == Stop )
+		ClearWipes();
+}
+
 FFResult WipePro::SetFloatParameter( unsigned int index, float value )
 {
-	if( index < params.size() && params[ index ]->GetType() == FF_TYPE_EVENT && value != 0.0f )
+	if( index >= params.size() || !std::isfinite( value ) )
+		return FF_FAIL;
+	if( params[ index ]->GetType() == FF_TYPE_OPTION )
 	{
-		switch( index )
-		{
-		case 0: Fire( 0 ); break;
-		case 1: Fire( 1 ); break;
-		case 2: Fire( 2 ); break;
-		case 3: Fire( 3 ); break;
-		case 4: Fire( 4 ); break;
-		case 5:
-			for( int i = 0; i < 5; ++i )
-				Fire( i );
-			break;
-		case 6: Fire( rand() % 5 ); break;
-		case 7:
-			for( int i = 0; i < 5; ++i )
-				for( int s = 0; s < kSlots; ++s )
-					start[ i ][ s ] = -1.0f;
-			break;
-		default: break;
-		}
+		// The SDK indexes the option vector directly, including during preset restore.
+		const auto& choices = static_cast< const ParamOption& >( *params[ index ] );
+		if( value < 0 || value >= choices.options.size() )
+			return FF_FAIL;
+	}
+	if( index >= Up && index <= Stop && value != 0.0f )
+	{
+		manualEvent = true;
+		Trigger( index );
 	}
 	return Plugin::SetFloatParameter( index, value );
 }
 
-FFResult WipePro::SetTime( double t )
+FFResult WipePro::Connect()
 {
-	hostTime    = (float)t;
-	hasHostTime = true;
+	// Hosts can restore the selected option after Connect. Read it at draw time.
+	pendingActivation = true;
+	return FF_SUCCESS;
+}
+
+FFResult WipePro::Disconnect()
+{
+	pendingActivation = manualEvent = false;
+	previousPhase = 0.0f;
+	ClearWipes();
 	return FF_SUCCESS;
 }
 
 void WipePro::Update()
 {
+	// Arena keeps the FFGL instance connected when a playing clip is hit again.
+	// Clip Sync runs once from 1 to 0. Only a new clip hit raises it.
+	float phase = GetFloatParameter( syncParam );
+	if( phase > previousPhase + 0.0001f )
+		pendingActivation = true;
+	previousPhase = phase;
+	if( pendingActivation && !manualEvent )
+	{
+		unsigned button = static_cast< unsigned >( GetFloatParameter( kTriggerParam ) );
+		if( button != Default )
+		{
+			ClearWipes();
+			Trigger( button );
+		}
+	}
+	pendingActivation = manualEvent = false;
 	shader.Set( "time", Now() );
-
-	float speeds[ 5 ] = {
-		GetFloatParameter( 14 ), GetFloatParameter( 15 ), GetFloatParameter( 16 ),
-		GetFloatParameter( 17 ), GetFloatParameter( 18 ) };
 
 	float flat[ 20 ];
 	for( int i = 0; i < 5; ++i )
@@ -543,7 +608,7 @@ void WipePro::Update()
 
 	float dur[ 5 ];
 	for( int i = 0; i < 5; ++i )
-		dur[ i ] = 1.0f / RateForSpeed( speeds[ i ] );
+		dur[ i ] = 1.0f / RateForSpeed( GetFloatParameter( firstSpeed + i ) );
 
 	static const char* startNames[ 20 ] = { "DirStart0", "DirStart1", "DirStart2", "DirStart3", "DirStart4",
 		"DirStart5", "DirStart6", "DirStart7", "DirStart8", "DirStart9", "DirStart10", "DirStart11",
@@ -558,21 +623,12 @@ void WipePro::Update()
 
 WipePro::WipePro()
 {
-	for( int i = 0; i < 5; ++i )
-	{
-		slot[ i ] = 0;
-		for( int s = 0; s < kSlots; ++s )
-			start[ i ][ s ] = -1.0f;
-	}
-
-	AddParam( ParamEvent::Create( "UP" ) );
-	AddParam( ParamEvent::Create( "DOWN" ) );
-	AddParam( ParamEvent::Create( "RIGHT" ) );
-	AddParam( ParamEvent::Create( "LEFT" ) );
-	AddParam( ParamEvent::Create( "SHAPE WIPE" ) );
-	AddParam( ParamEvent::Create( "ALL" ) );
-	AddParam( ParamEvent::Create( "RANDOM" ) );
-	AddParam( ParamEvent::Create( "STOP" ) );
+	ClearWipes();
+	AddParam( ParamOption::Create( "Button Trigger",
+		{ { "Default", Default }, { "UP", Up }, { "DOWN", Down }, { "RIGHT", Right },
+		  { "LEFT", Left }, { "SHAPE WIPE", Shape }, { "ALL", All }, { "RANDOM", RandomButton } } ) );
+	for( const char* name : { "UP", "DOWN", "RIGHT", "LEFT", "SHAPE WIPE", "ALL", "RANDOM", "STOP" } )
+		AddParam( ParamEvent::Create( name ) );
 
 	AddParam( ParamOption::Create(
 		"Spread Type",
@@ -595,6 +651,7 @@ WipePro::WipePro()
 	AddParam( ParamRange::CreateInteger( "Ripple Echoes", 0, ParamRange::Range( 0.0f, 8.0f ) ) );
 	AddParam( ParamRange::Create( "Echo Gap", 0.1f, ParamRange::Range( 0.0f, 1.0f ) ) );
 
+	firstSpeed = params.size();
 	AddParam( ParamRange::Create( "UP Speed", 0.5f, ParamRange::Range( 0.0f, 1.0f ) ) );
 	AddParam( ParamRange::Create( "DOWN Speed", 0.5f, ParamRange::Range( 0.0f, 1.0f ) ) );
 	AddParam( ParamRange::Create( "RIGHT Speed", 0.5f, ParamRange::Range( 0.0f, 1.0f ) ) );
@@ -654,6 +711,9 @@ WipePro::WipePro()
 	AddHueColor( "LEFT Color", 0.333333f, 0.9f, 1.0f );
 	AddHueColor( "SHAPE Color", 0.166667f, 1.0f, 1.0f );
 
+	AddParam( ParamOption::Create( "Composite", { { "Over Input", 0.0f }, { "Transparent", 1.0f } } ) );
+	syncParam = params.size();
+	AddParam( ParamRange::Create( "Clip Sync", 0.0f, ParamRange::Range( 0.0f, 1.0f ) ) );
 	SetFragmentShader( _fragmentShader );
 
 	FFGLLog::LogToHost( "HS Wipe Pro created" );

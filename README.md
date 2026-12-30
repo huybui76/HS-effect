@@ -2,10 +2,13 @@
 
 Các effect FFGL cho Resolume do Bùi Quang Huy làm.
 
-Mỗi effect nằm trong một thư mục riêng, có `setup.sh` + `build.sh` và test harness độc lập.
+Các bản FFGL cho macOS nằm trong [HS COMPLETE](HS%20COMPLETE/). Để biên dịch Wipe RGB hoặc HS Wipe Pro 1, chạy `bash hs-wipe-pro/setup.sh` từ thư mục gốc rồi chạy `bash wipe-rgb/build.sh` hoặc `bash hs-wipe-pro-1/build.sh`.
 
 | Effect | Mô tả |
 |---|---|
+| [Wipe RGB 1.6](wipe-rgb/) | Đọc hướng Chaser, mặt nạ tối đa 4K, Auto Reverse và hai ô chọn màu Out Color, Return Color. |
+| [HS Wipe Pro 1](hs-wipe-pro-1/) | Chọn Native hoặc Max 4K để giảm tải khi chạy composition lớn. |
+| [HS Saber 1](hs-saber-1/) | Dự án Resolume Wire kèm shader ISF. |
 | [`hs-wipe-pro`](hs-wipe-pro/) | Wipe theo hướng / theo hình, 13 kiểu spread, trail, glow, 57 tham số |
 | [`hs-make-color`](hs-make-color/) | Colour generator: 7 style, 63 palette, 7 Color (12 mode × 5 layout), motion/BPM, shape, color out, 61 tham số |
 | [`hs-color-fx`](hs-color-fx/) | Colour effect cho input: Source Color (Own/Follow A–D), Apply, Color, Tone, Palette Map, 126 tham số |

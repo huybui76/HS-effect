@@ -3,10 +3,16 @@
 FFGL 2.1 effect cho Resolume: wipe theo hướng (UP/DOWN/RIGHT/LEFT) và theo 21 hình,
 13 kiểu spread, trail, glow, dot screen, MIDI-friendly.
 
-- 57 tham số, cùng tên / cùng thứ tự / cùng giá trị mặc định với bản tham chiếu.
+- 60 tham số, gồm Button Trigger, Composite và Clip Sync.
 - Một pass fragment duy nhất, không FBO trung gian, không compute.
 - Universal binary arm64 + x86_64, ad-hoc codesign.
 - Chay tu Resolume 7.21 tro len (FFGL 2.1), macOS 10.13+ (Intel) / 11+ (Apple Silicon).
+
+## Dùng trên clip trong Arena
+
+- **Button Trigger** ngay trên UP. Chọn **Default** để bấm tay. Chọn UP, DOWN, RIGHT, LEFT, SHAPE WIPE, ALL hoặc RANDOM để chạy khi kích hoạt clip. STOP xóa các wipe đang chạy.
+- **Composite → Transparent** xuất riêng phần wipe. Giữ Opacity của effect ở 100% và Blend Mode ở Alpha để Color Fade trên layer không nhuộm visual bên dưới khi wipe nghỉ. Over Input giữ cách trộn cũ.
+- **Clip Sync** nhận Timeline chạy ngược một lần từ 1 về 0 trong 0,625 giây, khởi động lại khi trigger clip. Giữ thiết lập này để bấm lặp khi clip đang chạy. Có thể nhân đôi clip đã cấu hình ở Layer 14, cột 4 của RAPPER. Khi thêm plugin mới từ Effects, cần gắn Timeline này để nhận các lần bấm lặp vì Arena có thể giữ nguyên kết nối FFGL.
 
 ## Build
 
@@ -49,12 +55,13 @@ hs-wipe-pro/
 ```bash
 SDK=ffgl-sdk/source/lib/ffgl
 clang++ -std=c++17 -DGL_SILENCE_DEPRECATION -I$SDK -framework OpenGL tools/hosttest.cpp -o /tmp/hosttest
-/tmp/hosttest "out/HS Wipe Pro.bundle/Contents/MacOS/HS Wipe Pro"   # getInfo + 57 param + instantiateGL
+/tmp/hosttest "out/HS Wipe Pro.bundle/Contents/MacOS/HS Wipe Pro"   # getInfo + 60 param + instantiateGL
 
 /tmp/hosttest ... >/dev/null
 clang++ -std=c++17 -DGL_SILENCE_DEPRECATION -I$SDK -framework OpenGL tools/cmp.cpp -o /tmp/cmp
 /tmp/cmp "out/HS Wipe Pro.bundle/Contents/MacOS/HS Wipe Pro" /tmp/f 6 200 UP "UP Speed=0.2"
 # -> /tmp/f.00.ppm ... để xem từng frame
+/tmp/cmp "out/HS Wipe Pro.bundle/Contents/MacOS/HS Wipe Pro" --verify
 ```
 
 | tool | việc |

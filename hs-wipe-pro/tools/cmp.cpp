@@ -42,7 +42,7 @@ static void Fire( const std::string& name )
 
 int main( int argc, char** argv )
 {
-	if( argc < 4 )
+	if( argc < 4 && !( argc == 3 && std::string( argv[ 2 ] ) == "--verify" ) )
 	{
 		printf( "usage: cmp <bundle> <outprefix> <frames> [delayMs] [FireName] [Name=Value ...]\n" );
 		return 2;
@@ -121,7 +121,7 @@ int main( int argc, char** argv )
 		return 4;
 	}
 
-	int frames = atoi( argv[ 3 ] );
+	int frames = argc > 3 ? atoi( argv[ 3 ] ) : 0;
 	int delay  = ( argc > 4 ) ? atoi( argv[ 4 ] ) : 120;
 	std::string fire;
 	int first = 5;
@@ -149,6 +149,56 @@ int main( int argc, char** argv )
 
 	double t = 0;
 	std::vector< unsigned char > out( W * H * 4 );
+	if( std::string( argv[ 2 ] ) == "--verify" )
+	{
+		auto draw = [&]() {
+			PM( FF_PROCESS_OPENGL, pin, INST );
+			glReadPixels( 0, 0, W, H, GL_RGBA, GL_UNSIGNED_BYTE, out.data() );
+			unsigned pixels = 0;
+			for( size_t i = 0; i < out.size(); i += 4 )
+			{
+				if( !out[i+3] && (out[i] || out[i+1] || out[i+2]) )
+					throw "RGB leak";
+				pixels += out[i+3] != 0;
+			}
+			return pixels;
+		};
+		auto active = [&]() {
+			draw();
+			timespec delay = { 0, 180000000 };
+			nanosleep( &delay, nullptr );
+			return draw() > 0;
+		};
+		if( draw() != W * H ) return 5;
+		SetP( "Composite", 1 );
+		SetP( "Dot Screen", 1 );
+		if( draw() ) return 6;
+		SetP( "Dot Screen", 0 );
+		SetP( "Clip Sync", 1 );
+		if( active() ) return 7;
+		Fire( "UP" );
+		if( !active() ) return 8;
+		for( int button = 1; button <= 7; ++button )
+		{
+			Fire( "STOP" );
+			SetP( "Clip Sync", 0 );
+			SetP( "Button Trigger", button );
+			if( draw() ) return 9;
+			SetP( "Clip Sync", 1 );
+			if( !active() ) return 10 + button;
+			Fire( "STOP" );
+			SetP( "Clip Sync", 0.5f );
+			if( active() ) return 20 + button;
+			PM( FF_DISCONNECT, {}, INST );
+			PM( FF_CONNECT, {}, INST );
+			if( !active() ) return 30 + button;
+		}
+		timespec end = { 1, 0 };
+		nanosleep( &end, nullptr );
+		if( draw() ) return 40;
+		puts( "PASS alpha, manual, stop, expiry, all 7 triggers and reconnects" );
+		frames = 0;
+	}
 	for( int f = 0; f < frames; ++f )
 	{
 		struct timespec sl = { 0, delay * 1000000L };
